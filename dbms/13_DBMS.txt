@@ -1,0 +1,112 @@
+-- ============================================================
+-- 🧱 STEP 1: CREATE DATABASE
+-- ============================================================
+CREATE DATABASE s13_employee_db;
+USE s13_employee_db;
+
+-- ============================================================
+-- 🌍 STEP 2: CREATE TABLES
+-- ============================================================
+
+-- Location Table
+CREATE TABLE location (
+    location_id INT PRIMARY KEY,
+    regional_group VARCHAR(50)
+);
+
+-- Department Table
+CREATE TABLE department (
+    department_id INT PRIMARY KEY,
+    name VARCHAR(50),
+    location_id INT,
+    FOREIGN KEY (location_id) REFERENCES location(location_id)
+);
+
+-- Job Table
+CREATE TABLE job (
+    job_id INT PRIMARY KEY,
+    job_function VARCHAR(50)
+);
+
+
+-- Employee Table
+CREATE TABLE employee (
+    employee_id INT PRIMARY KEY,
+    lastname VARCHAR(50),
+    firstname VARCHAR(50),
+    middlename VARCHAR(50),
+    job_id INT,
+    manager_id INT,
+    hiredate DATE,
+    salary DECIMAL(10,2),
+    department_id INT,
+    FOREIGN KEY (job_id) REFERENCES job(job_id),
+    FOREIGN KEY (department_id) REFERENCES department(department_id)
+);
+
+-- ============================================================
+-- 🧮 STEP 3: INSERT VALUES
+-- ============================================================
+
+-- Insert into Location
+INSERT INTO location (location_id, regional_group) VALUES
+(1, 'Pune'),
+(2, 'Mumbai'),
+(3, 'Nagpur');
+
+-- Insert into Department
+INSERT INTO department (department_id, name, location_id) VALUES
+(10, 'HR', 1),
+(20, 'Finance', 2),
+(30, 'IT', 3);
+
+-- Insert into Job
+INSERT INTO job (job_id, job_function) VALUES
+(670, 'Analyst'),
+(671, 'Manager'),
+(672, 'Clerk');
+
+-- Insert into Employee
+INSERT INTO employee (employee_id, lastname, firstname, middlename, job_id, manager_id, hiredate, salary, department_id) VALUES
+(1, 'Smith', 'Ramesh', 'Kumar', 670, 5, '2022-04-15', 3500, 10),
+(2, 'Patil', 'Suresh', 'V', 671, 1, '2021-06-10', 4200, 20),
+(3, 'Deshmukh', 'Mahesh', 'A', 671, 2, '2020-05-12', 5000, 30),
+(4, 'Joshi', 'Ganesh', 'R', 672, 2, '2023-01-20', 3200, 10),
+(5, 'Kale', 'Dinesh', 'S', 670, NULL, '2022-09-05', 2900, 30);
+
+-- ============================================================
+-- 🔍 STEP 4: EXECUTE QUERIES
+-- ============================================================
+
+-- Q1️⃣. List the details about “Smith”
+SELECT * 
+FROM employee
+WHERE lastname = 'Smith';
+
+-- Q2️⃣. List out the employees whose Job_ID is 671
+SELECT employee_id, firstname, lastname, job_id
+FROM employee
+WHERE job_id = 671;
+
+-- Q3️⃣. List out the employees who are earning salary between 3000 and 4500
+SELECT employee_id, firstname, lastname, salary
+FROM employee
+WHERE salary BETWEEN 3000 AND 4500;
+
+-- Q4️⃣. List out the employees who are working in department 10 or 20
+SELECT employee_id, firstname, lastname, department_id
+FROM employee
+WHERE department_id IN (10, 20);
+
+-- Q5️⃣. Find out the employees who are not working in department 10 or 30
+SELECT employee_id, firstname, lastname, department_id
+FROM employee
+WHERE department_id NOT IN (10, 30);
+
+-- ============================================================
+-- ✅ STEP 5: DISPLAY ALL TABLE CONTENTS (OPTIONAL)
+-- ============================================================
+SELECT * FROM location;
+SELECT * FROM department;
+SELECT * FROM job;
+SELECT * FROM employee;

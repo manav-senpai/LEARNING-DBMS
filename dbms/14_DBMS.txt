@@ -1,0 +1,108 @@
+-- ===============================================================
+-- 📘 S14 : PL/SQL Program using Control Structure and Exception Handling
+-- ===============================================================
+
+-- ===============================================================
+-- 🧱 STEP 1 : CREATE DATABASE
+-- ===============================================================
+CREATE DATABASE library_s14_db;
+USE library_s14_db;
+
+-- ===============================================================
+-- 🧱 STEP 2 : CREATE TABLES
+-- ===============================================================
+
+-- Borrower Table
+CREATE TABLE borrower (
+    roll_no INT PRIMARY KEY,
+    name VARCHAR(50),
+    date_of_issue DATE,
+    name_of_book VARCHAR(100),
+    status CHAR(1)   -- 'I' = Issued, 'R' = Returned
+);
+
+-- Fine Table
+CREATE TABLE fine (
+    roll_no INT,
+    fine_date DATE,
+    amt DECIMAL(10,2),
+    FOREIGN KEY (roll_no) REFERENCES borrower(roll_no)
+);
+
+-- ===============================================================
+-- 🧾 STEP 3 : INSERT SAMPLE DATA
+-- ===============================================================
+INSERT INTO borrower VALUES (1, 'Ramesh Patil', '2025-10-10', 'DBMS Concepts', 'I');
+INSERT INTO borrower VALUES (2, 'Suresh Joshi', '2025-10-20', 'Computer Networks', 'I');
+INSERT INTO borrower VALUES (3, 'Mahesh Kale', '2025-11-01', 'Operating Systems', 'I');
+
+SELECT * FROM borrower;
+
+-- ===============================================================
+-- ⚙️ STEP 4 : CREATE STORED PROCEDURE (No Emojis)
+-- ===============================================================
+
+DELIMITER $$
+
+CREATE PROCEDURE calculate_fine()
+BEGIN
+    DECLARE v_roll_no INT;
+    DECLARE v_book_name VARCHAR(100);
+    DECLARE v_date_of_issue DATE;
+    DECLARE v_days INT;
+    DECLARE v_fine_amt DECIMAL(10,2) DEFAULT 0;
+
+    -- Exception handler
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        SELECT 'Error occurred while processing fine calculation' AS message;
+        ROLLBACK;
+    END;
+
+    -- Input values (Change here when testing)
+    SET v_roll_no = 1;              
+    SET v_book_name = 'DBMS Concepts';  
+
+    -- Fetch date of issue
+    SELECT date_of_issue INTO v_date_of_issue
+    FROM borrower
+    WHERE roll_no = v_roll_no AND name_of_book = v_book_name;
+
+    -- Calculate number of days since issue
+    SET v_days = DATEDIFF(CURDATE(), v_date_of_issue); 
+
+    -- Fine calculation logic
+    IF v_days <= 15 THEN
+        SET v_fine_amt = 0;
+    ELSEIF v_days > 15 AND v_days <= 30 THEN
+        SET v_fine_amt = (v_days - 15) * 5;
+    ELSE
+        SET v_fine_amt = (15 * 5) + ((v_days - 30) * 50);
+    END IF;
+
+    -- Update borrower status
+    UPDATE borrower
+    SET status = 'R'
+    WHERE roll_no = v_roll_no AND name_of_book = v_book_name;
+
+    -- Insert fine record if fine exists
+    IF v_fine_amt > 0 THEN
+        INSERT INTO fine VALUES (v_roll_no, CURDATE(), v_fine_amt);
+        SELECT CONCAT('Fine imposed: Rs. ', v_fine_amt) AS message;
+    ELSE
+        SELECT 'No fine. Book returned on time.' AS message;
+    END IF;
+END $$
+
+DELIMITER ;
+
+-- ===============================================================
+-- ▶️ STEP 5 : EXECUTE PROCEDURE
+-- ===============================================================
+CALL calculate_fine();
+
+-- ===============================================================
+-- 🧮 STEP 6 : CHECK RESULTS
+-- ===============================================================
+SELECT * FROM borrower;
+SELECT * FROM fine;

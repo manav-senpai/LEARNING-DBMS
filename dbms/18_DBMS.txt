@@ -1,0 +1,108 @@
+-- =============================================
+-- 🧱 STEP 1: Create Database
+-- =============================================
+CREATE DATABASE  practical_s18_db;
+USE practical_s18_db;
+
+-- =============================================
+-- 🧱 STEP 2: Create Table student_marks
+-- =============================================
+CREATE TABLE student_marks (
+    student_id INT AUTO_INCREMENT PRIMARY KEY,
+    student_name VARCHAR(50),
+    mark1 INT,
+    mark2 INT,
+    mark3 INT
+);
+
+-- =============================================
+-- 🧾 STEP 3: Insert Sample Data
+-- =============================================
+INSERT INTO student_marks (student_name, mark1, mark2, mark3) VALUES
+('Ramesh', 85, 78, 92),
+('Suresh', 65, 70, 68),
+('Mahesh', 45, 55, 60),
+('Rajesh', 90, 88, 85),
+('Ganesh', 72, 75, 70);
+
+-- =============================================
+-- 🧮 STEP 4: Create Function to Calculate Grade
+-- =============================================
+DELIMITER $$
+
+CREATE FUNCTION get_grade(avg_marks DECIMAL(5,2))
+RETURNS VARCHAR(10)
+DETERMINISTIC
+BEGIN
+    DECLARE grade VARCHAR(10);
+
+    IF avg_marks >= 85 THEN
+        SET grade = 'A';
+    ELSEIF avg_marks >= 70 THEN
+        SET grade = 'B';
+    ELSEIF avg_marks >= 50 THEN
+        SET grade = 'C';
+    ELSE
+        SET grade = 'Fail';
+    END IF;
+
+    RETURN grade;
+END $$
+
+DELIMITER ;
+
+-- =============================================
+-- ⚙️ STEP 5: Create Procedure Using Cursor
+-- =============================================
+DELIMITER $$
+
+CREATE PROCEDURE calculate_student_grades()
+BEGIN
+    DECLARE done INT DEFAULT 0;
+    DECLARE s_id INT;
+    DECLARE s_name VARCHAR(50);
+    DECLARE m1, m2, m3 INT;
+    DECLARE avg_marks DECIMAL(5,2);
+    DECLARE grade VARCHAR(10);
+
+    -- Cursor Declaration
+    DECLARE cur CURSOR FOR 
+        SELECT student_id, student_name, mark1, mark2, mark3 FROM student_marks;
+
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
+
+    -- Temporary Table to Store Result
+    DROP TEMPORARY TABLE IF EXISTS student_grades;
+    CREATE TEMPORARY TABLE student_grades (
+        student_id INT,
+        student_name VARCHAR(50),
+        average_marks DECIMAL(5,2),
+        grade VARCHAR(10)
+    );
+
+    OPEN cur;
+
+    read_loop: LOOP
+        FETCH cur INTO s_id, s_name, m1, m2, m3;
+        IF done THEN
+            LEAVE read_loop;
+        END IF;
+
+        SET avg_marks = (m1 + m2 + m3) / 3;
+        SET grade = get_grade(avg_marks);
+
+        INSERT INTO student_grades VALUES (s_id, s_name, avg_marks, grade);
+    END LOOP;
+
+    CLOSE cur;
+
+    -- Display the Result
+    SELECT * FROM student_grades;
+END $$
+
+DELIMITER ;
+
+-- =============================================
+-- ▶️ STEP 6: Execute Procedure
+-- =============================================
+CALL calculate_student_grades();

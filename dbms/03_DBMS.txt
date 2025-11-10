@@ -1,0 +1,75 @@
+-- 🧠 STEP 1: Create a new database
+CREATE DATABASE CompanyIndiaDB;
+
+-- 🧭 STEP 2: Use the created database
+USE CompanyIndiaDB;
+
+-- 🧾 STEP 3: Create the Salesperson table with ID as Primary Key
+CREATE TABLE Salesperson (
+    ID INT PRIMARY KEY,
+    NAME VARCHAR(50),
+    AGE INT,
+    SALARY INT
+);
+
+-- 👥 STEP 4: Insert sample Indian data into Salesperson table
+INSERT INTO Salesperson (ID, NAME, AGE, SALARY) VALUES
+(1, 'Amit', 61, 140000),
+(2, 'Rohit', 34, 44000),
+(3, 'Kiran', 34, 40000),
+(4, 'Dinesh', 41, 52000),
+(8, 'Suresh', 57, 115000),
+(6, 'Jay', 38, 38000);
+
+INSERT INTO Salesperson (ID, NAME, AGE, SALARY)
+VALUES (5, 'Vikram', 45, 48000);
+
+-- 🧾 STEP 5: Create the Customer table with ID as Foreign Key (refers to Salesperson)
+CREATE TABLE Customer (
+    ID INT,
+    NAME VARCHAR(50),
+    CITY VARCHAR(50),
+    INDUSTRY_TYPE CHAR(1),
+    FOREIGN KEY (ID) REFERENCES Salesperson(ID)
+);
+
+-- 🧍 STEP 6: Insert sample Indian data into Customer table
+INSERT INTO Customer (ID, NAME, CITY, INDUSTRY_TYPE) VALUES
+(2, 'Samsung India', 'Pune', 'J'),
+(5, 'Panasonic India', 'Mumbai', 'J'),
+(1, 'Reliance', 'Delhi', 'B'),
+(4, 'Tata Motors', 'Chennai', 'B');
+
+-- 📋 STEP 7: Display all data to verify
+SELECT * FROM Salesperson;
+SELECT * FROM Customer;
+
+-- 🔍 STEP 8: Names of all salespeople that have an order with 'Samsung India'
+SELECT s.NAME 
+FROM Salesperson s
+JOIN Customer c ON s.ID = c.ID
+WHERE c.NAME = 'Samsung India';
+
+-- 🚫 STEP 9: Names of all salespeople that do NOT have an order with 'Samsung India'
+SELECT s.NAME
+FROM Salesperson s
+WHERE s.ID NOT IN (
+    SELECT ID FROM Customer WHERE NAME = 'Samsung India'
+);
+
+-- 🔁 STEP 10: Names of salespeople that have 2 or more orders
+SELECT s.NAME, COUNT(c.NAME) AS Total_Orders
+FROM Salesperson s
+JOIN Customer c ON s.ID = c.ID
+GROUP BY s.NAME
+HAVING COUNT(c.NAME) >= 2;
+
+-- 👶 STEP 11: Display all salespersons with age less than 40
+SELECT * 
+FROM Salesperson
+WHERE AGE < 40;
+
+-- 💰 STEP 12: Display the names of salespersons in ascending order of salary
+SELECT NAME, SALARY
+FROM Salesperson
+ORDER BY SALARY ASC;

@@ -1,0 +1,52 @@
+-- ===============================================================
+-- 📘 S15 : PL/SQL Code Block to Calculate Area of Circle (Radius 5–9)
+-- ===============================================================
+
+-- ===============================================================
+-- 🧱 STEP 1 : CREATE DATABASE
+-- ===============================================================
+CREATE DATABASE circle_area_s15_db;
+USE circle_area_s15_db;
+
+-- ===============================================================
+-- 🧱 STEP 2 : CREATE TABLE TO STORE RESULTS
+-- ===============================================================
+CREATE TABLE areas (
+    radius INT,
+    area DECIMAL(10, 2)
+); 
+
+-- ===============================================================
+-- ⚙️ STEP 3 : CREATE STORED PROCEDURE
+-- ===============================================================
+
+DELIMITER $$
+
+CREATE PROCEDURE calculate_circle_areas()
+BEGIN
+    DECLARE r INT DEFAULT 5;         -- Start radius
+    DECLARE a DECIMAL(10,2);         -- Variable to hold area
+    DECLARE pi DECIMAL(5,3) DEFAULT 3.141; -- Pi constant
+
+    -- Clear any old records before inserting new ones
+    DELETE FROM areas;
+
+    -- Loop for radius from 5 to 9
+    WHILE r <= 9 DO
+        SET a = pi * r * r;          -- Area = πr²
+        INSERT INTO areas VALUES (r, a);
+        SET r = r + 1;               -- Increment radius
+    END WHILE;
+END $$
+
+DELIMITER ;
+
+-- ===============================================================
+-- ▶️ STEP 4 : EXECUTE PROCEDURE
+-- ===============================================================
+CALL calculate_circle_areas();
+
+-- ===============================================================
+-- 🧮 STEP 5 : DISPLAY RESULTS
+-- ===============================================================
+SELECT * FROM areas;

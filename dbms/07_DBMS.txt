@@ -1,0 +1,115 @@
+-- =============================================
+-- 🧱 STEP 1: CREATE DATABASE
+-- =============================================
+CREATE DATABASE company_s7_db;
+USE company_s7_db;
+
+-- =============================================
+-- 🧱 STEP 2: CREATE TABLES
+-- =============================================
+
+-- Department Table
+CREATE TABLE dept (
+    dept_no VARCHAR(10) PRIMARY KEY,
+    dept_name VARCHAR(50),
+    mgr_eno INT
+);
+
+-- Employee Table
+CREATE TABLE emp (
+    emp_no INT PRIMARY KEY,
+    emp_name VARCHAR(50),
+    birth_date DATE,
+    job_title VARCHAR(30),
+    salary DECIMAL(10,2),
+    dept_no VARCHAR(10),
+    FOREIGN KEY (dept_no) REFERENCES dept(dept_no)
+);
+
+-- Project Table
+CREATE TABLE proj (
+    proj_no INT PRIMARY KEY,
+    proj_name VARCHAR(50),
+    budget DECIMAL(12,2),
+    dept_no VARCHAR(10),
+    FOREIGN KEY (dept_no) REFERENCES dept(dept_no)
+);
+
+-- Workson Table
+CREATE TABLE workson (
+    emp_no INT,
+    proj_no INT,
+    responsibility VARCHAR(30),
+    hours_worked INT,
+    FOREIGN KEY (emp_no) REFERENCES emp(emp_no),
+    FOREIGN KEY (proj_no) REFERENCES proj(proj_no)
+);
+
+-- =============================================
+-- 🧱 STEP 3: INSERT VALUES
+-- =============================================
+
+-- Department Data
+INSERT INTO dept (dept_no, dept_name, mgr_eno) VALUES
+('D1', 'Consulting', 101),
+('D2', 'Development', 102),
+('D3', 'Finance', 103),
+('D4', 'Research', 104);
+
+-- Employee Data
+INSERT INTO emp (emp_no, emp_name, birth_date, job_title, salary, dept_no) VALUES
+(101, 'Ramesh Patil', '1990-02-15', 'Manager', 9500, 'D1'),
+(102, 'Suresh Kumar', '1992-05-20', 'Consultant', 7200, 'D1'),
+(103, 'Mahesh Deshmukh', '1993-06-18', 'Developer', 6500, 'D2'),
+(104, 'Rajesh Iyer', '1995-07-10', 'Analyst', 5800, 'D3'),
+(105, 'Dinesh Joshi', '1994-09-25', 'Researcher', 8000, 'D4'),
+(106, 'Ganesh Pawar', '1991-12-02', 'Consultant', 7600, 'D1');
+
+-- Project Data
+INSERT INTO proj (proj_no, proj_name, budget, dept_no) VALUES
+(201, 'Client_Advisory', 40000, 'D1'),
+(202, 'App_Development', 60000, 'D2'),
+(203, 'Budget_Planning', 35000, 'D3'),
+(204, 'AI_Research', 90000, 'D4'),
+(205, 'Business_Consulting', 50000, 'D1');
+
+-- Workson Data
+INSERT INTO workson (emp_no, proj_no, responsibility, hours_worked) VALUES
+(101, 201, 'Lead', 12),
+(102, 205, 'Consultant', 14),
+(103, 202, 'Developer', 9),
+(104, 203, 'Analyst', 10),
+(105, 204, 'Researcher', 15),
+(106, 201, 'Advisor', 8);
+
+-- =============================================
+-- 🧮 STEP 4: SQL QUERIES
+-- =============================================
+
+-- Q1. Employee numbers and salaries of all employees in the 'Consulting' department
+--     ordered by descending salary
+SELECT e.emp_no, e.salary
+FROM emp e
+JOIN dept d ON e.dept_no = d.dept_no
+WHERE d.dept_name = 'Consulting'
+ORDER BY e.salary DESC;
+
+-- Q2. Employee name, project name, employee title, and hours for all works on records
+SELECT e.emp_name, p.proj_name, e.job_title, w.hours_worked
+FROM workson w
+JOIN emp e ON w.emp_no = e.emp_no
+JOIN proj p ON w.proj_no = p.proj_no;
+
+-- Q3. List of employees whose salary is between 1000 and 8000
+SELECT emp_no, emp_name, salary
+FROM emp
+WHERE salary BETWEEN 1000 AND 8000;
+
+-- Q4. List the details of all project names
+SELECT proj_no, proj_name, budget, dept_no
+FROM proj;
+
+-- Q5. Display the name of employee whose name consists of substring “jesh”
+SELECT emp_name
+FROM emp
+WHERE emp_name LIKE '%jesh%';

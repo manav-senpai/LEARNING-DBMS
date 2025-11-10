@@ -1,0 +1,87 @@
+-- =============================================
+-- 🧱 STEP 1: Create Database (if not exists)
+-- =============================================
+CREATE DATABASE  practical_s16_db;
+USE practical_s16_db;
+
+-- =============================================
+-- 🧮 STEP 2: Create Procedure to Find Maximum
+-- =============================================
+DELIMITER $$
+
+CREATE PROCEDURE find_max_of_three(IN num1 INT, IN num2 INT, IN num3 INT)
+BEGIN
+    DECLARE max_num INT;
+
+    -- Compare numbers using IF-ELSEIF
+    IF num1 >= num2 AND num1 >= num3 THEN
+        SET max_num = num1;
+    ELSEIF num2 >= num1 AND num2 >= num3 THEN
+        SET max_num = num2;
+    ELSE
+        SET max_num = num3;
+    END IF;
+
+    -- Display result
+    SELECT CONCAT('Maximum number is: ', max_num) AS Result;
+END $$
+
+DELIMITER ;
+
+-- =============================================
+-- ▶️ STEP 3: Execute the Procedure
+-- =============================================
+CALL find_max_of_three(45, 67, 23);  	 
+------------------------------------------------------
+
+-- =============================================
+-- 🧱 STEP 1: Create Database
+-- =============================================
+CREATE DATABASE  practical_s16b_db;
+USE practical_s16b_db;
+
+-- =============================================
+-- 🧱 STEP 2: Create Table studentdata
+-- =============================================
+CREATE TABLE studentdata (
+    name_of_student VARCHAR(50),
+    mark1 INT,
+    mark2 INT,
+    mark3 INT,
+    mark4 INT
+);
+
+-- =============================================
+-- 🧾 STEP 3: Insert Sample Data
+-- =============================================
+INSERT INTO studentdata (name_of_student, mark1, mark2, mark3, mark4) VALUES
+('Ramesh', 78, 85, 69, 90),
+('Suresh', 88, 75, 82, 79),
+('Mahesh', 92, 89, 94, 96),
+('Ganesh', 60, 65, 70, 68),
+('Rajesh', 80, 72, 77, 83);
+
+-- =============================================
+-- 🧮 STEP 4: Create Function to Calculate Average
+-- =============================================
+DELIMITER $$
+
+CREATE FUNCTION calculate_average(m1 INT, m2 INT, m3 INT, m4 INT)
+RETURNS DECIMAL(10,2)
+DETERMINISTIC
+BEGIN
+    DECLARE avg_marks DECIMAL(10,2);
+    SET avg_marks = (m1 + m2 + m3 + m4) / 4;
+    RETURN avg_marks;
+END $$
+
+DELIMITER ;
+
+-- =============================================
+-- ▶️ STEP 5: Display Each Student with Average Marks
+-- =============================================
+SELECT 
+    name_of_student,
+    mark1, mark2, mark3, mark4,
+    calculate_average(mark1, mark2, mark3, mark4) AS average_marks
+FROM studentdata;

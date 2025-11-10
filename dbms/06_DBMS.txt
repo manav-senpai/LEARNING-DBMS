@@ -1,0 +1,122 @@
+-- =============================================
+-- 🧱 STEP 1: CREATE DATABASE
+-- =============================================
+CREATE DATABASE company_s6_db;
+USE company_s6_db;
+
+-- =============================================
+-- 🧱 STEP 2: CREATE TABLES
+-- =============================================
+
+-- Department Table
+CREATE TABLE dept (
+    dept_no VARCHAR(10) PRIMARY KEY,
+    dept_name VARCHAR(50),
+    mgr_eno INT
+);
+
+-- Employee Table
+CREATE TABLE emp (
+    emp_no INT PRIMARY KEY,
+    emp_name VARCHAR(50),
+    birth_date DATE,
+    job_title VARCHAR(20),
+    salary DECIMAL(10,2),
+    dept_no VARCHAR(10),
+    FOREIGN KEY (dept_no) REFERENCES dept(dept_no)
+);
+
+-- Project Table
+CREATE TABLE proj (
+    proj_no INT PRIMARY KEY,
+    proj_name VARCHAR(50),
+    budget DECIMAL(12,2),
+    dept_no VARCHAR(10),
+    FOREIGN KEY (dept_no) REFERENCES dept(dept_no)
+);
+
+-- Workson Table
+CREATE TABLE workson (
+    emp_no INT,
+    proj_no INT,
+    responsibility VARCHAR(30),
+    hours_worked INT,
+    FOREIGN KEY (emp_no) REFERENCES emp(emp_no),
+    FOREIGN KEY (proj_no) REFERENCES proj(proj_no)
+);
+
+-- =============================================
+-- 🧱 STEP 3: INSERT VALUES
+-- =============================================
+
+-- Insert department data
+INSERT INTO dept (dept_no, dept_name, mgr_eno) VALUES
+('D1', 'IT', 101),
+('D2', 'HR', 102),
+('D3', 'Finance', 103),
+('D4', 'Marketing', 104);
+
+-- Insert employee data
+INSERT INTO emp (emp_no, emp_name, birth_date, job_title, salary, dept_no) VALUES
+(101, 'Ravi Kumar', '1990-01-15', 'Manager', 80000, 'D1'),
+(102, 'Neha Patel', '1992-03-20', 'HR', 42000, 'D2'),
+(103, 'Karan Singh', '1994-05-10', 'EE', 36000, 'D1'),
+(104, 'Pooja Deshmukh', '1995-07-25', 'SA', 39000, 'D4'),
+(105, 'Amit Joshi', '1993-09-12', 'Accountant', 45000, 'D3');
+
+-- Insert project data
+INSERT INTO proj (proj_no, proj_name, budget, dept_no) VALUES
+(201, 'Network_Upgrade', 45000, 'D1'),
+(202, 'HR_Training', 30000, 'D2'),
+(203, 'Budget_Audit', 40000, 'D3'),
+(204, 'Social_Media_Campaign', 60000, 'D4'),
+(205, 'Server_Migration', 150000, 'D1');
+
+-- Insert workson data
+INSERT INTO workson (emp_no, proj_no, responsibility, hours_worked) VALUES
+(101, 201, 'Manager', 15),
+(102, 202, 'Coordinator', 8),
+(103, 205, 'Engineer', 12),
+(104, 204, 'Manager', 9),
+(105, 203, 'Analyst', 11);
+
+-- =============================================
+-- 🧮 STEP 4: SQL QUERIES
+-- =============================================
+
+-- Q1. Department’s details (all fields) ordered by department name in ascending order
+SELECT *
+FROM dept
+ORDER BY dept_name ASC;
+
+-- Q2. Employee name, department name, and employee title
+SELECT e.emp_name, d.dept_name, e.job_title
+FROM emp e
+JOIN dept d ON e.dept_no = d.dept_no;
+
+-- Q3. Project name, hours worked, and project number where hours > 10
+SELECT p.proj_name, w.hours_worked, w.proj_no
+FROM workson w
+JOIN proj p ON w.proj_no = p.proj_no
+WHERE w.hours_worked > 10;
+
+-- Q4. Project name, department name, and budget for all projects with budget < 50,000
+SELECT p.proj_name, d.dept_name, p.budget
+FROM proj p
+JOIN dept d ON p.dept_no = d.dept_no
+WHERE p.budget < 50000;
+
+-- Q5. Add a new column “dept_location” in dept table and update it for all records
+ALTER TABLE dept ADD COLUMN dept_location VARCHAR(50);
+
+UPDATE dept
+SET dept_location = 
+    CASE dept_no
+        WHEN 'D1' THEN 'Mumbai'
+        WHEN 'D2' THEN 'Pune'
+        WHEN 'D3' THEN 'Delhi'
+        WHEN 'D4' THEN 'Bangalore'
+    END
+WHERE dept_no IN ('D1','D2','D3','D4');
+
+SELECT * FROM dept ;

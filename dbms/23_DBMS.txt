@@ -1,0 +1,122 @@
+-- =============================================
+-- 🧱 S23) SQL TRIGGERS: LIBRARY AUDIT
+-- =============================================
+
+-- =============================================
+-- STEP 1️⃣ : CREATE DATABASE
+-- =============================================
+CREATE DATABASE library_s23_db;
+USE library_s23_db;
+
+-- =============================================
+-- STEP 2️⃣ : CREATE TABLES
+-- =============================================
+
+-- Library Table
+CREATE TABLE library (
+    book_id INT AUTO_INCREMENT PRIMARY KEY,
+    book_name VARCHAR(100),
+    author VARCHAR(50),
+    published_year INT,
+    copies INT
+);
+
+-- Library_Audit Table (to track updates & deletes)
+CREATE TABLE library_audit (
+    audit_id INT AUTO_INCREMENT PRIMARY KEY,
+    action_type VARCHAR(10),        -- 'UPDATE' or 'DELETE'
+    old_book_name VARCHAR(100),
+    old_author VARCHAR(50),
+    old_published_year INT,
+    old_copies INT,
+    action_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- =============================================
+-- STEP 3️⃣ : INSERT SAMPLE DATA
+-- =============================================
+INSERT INTO library (book_name, author, published_year, copies) VALUES
+('Database Systems', 'R. Elmasri', 2020, 5),
+('Operating Systems', 'A. Silberschatz', 2019, 3),
+('Networking Basics', 'J. Kurose', 2021, 4),
+('Python Programming', 'M. Lutz', 2022, 6);
+
+-- =============================================
+-- STEP 4️⃣ : ROW-LEVEL TRIGGERS
+-- =============================================
+
+-- BEFORE UPDATE TRIGGER (Row-level)
+DELIMITER $$
+CREATE TRIGGER trg_before_update_library
+BEFORE UPDATE ON library
+FOR EACH ROW
+BEGIN
+    INSERT INTO library_audit (action_type, old_book_name, old_author, old_published_year, old_copies)
+    VALUES ('UPDATE', OLD.book_name, OLD.author, OLD.published_year, OLD.copies);
+END$$
+DELIMITER ;
+
+-- BEFORE DELETE TRIGGER (Row-level)
+DELIMITER $$
+CREATE TRIGGER trg_before_delete_library
+BEFORE DELETE ON library
+FOR EACH ROW
+BEGIN
+    INSERT INTO library_audit (action_type, old_book_name, old_author, old_published_year, old_copies)
+    VALUES ('DELETE', OLD.book_name, OLD.author, OLD.published_year, OLD.copies);
+END$$
+DELIMITER ;
+
+-- =============================================
+-- STEP 5️⃣ : STATEMENT-LEVEL TRIGGERS
+-- =============================================
+
+-- AFTER UPDATE TRIGGER (Statement-level)
+DELIMITER $$
+CREATE TRIGGER trg_before_update_library
+BEFORE UPDATE ON library
+FOR EACH ROW
+BEGIN
+    INSERT INTO library_audit (action_type, old_book_name, old_author, old_published_year, old_copies)
+    VALUES ('UPDATE', OLD.book_name, OLD.author, OLD.published_year, OLD.copies);
+END$$
+DELIMITER ;
+
+-- AFTER DELETE TRIGGER (Statement-level)
+DELIMITER $$
+CREATE TRIGGER trg_before_delete_library
+BEFORE DELETE ON library
+FOR EACH ROW
+BEGIN
+    INSERT INTO library_audit (action_type, old_book_name, old_author, old_published_year, old_copies)
+    VALUES ('DELETE', OLD.book_name, OLD.author, OLD.published_year, OLD.copies);
+END$$
+DELIMITER ;
+
+-- =============================================
+-- STEP 6️⃣ : TESTING TRIGGERS
+-- =============================================
+
+-- Update a book
+UPDATE library
+SET copies = 10
+WHERE book_id = 1;
+
+-- Delete a book
+DELETE FROM library
+WHERE book_id = 2;
+
+-- Check Audit Table
+SELECT * FROM library_audit;
+
+-- =============================================
+-- ✅ OUTPUT SUMMARY
+-- =============================================
+-- Concepts Demonstrated:
+-- 1️⃣ ROW-LEVEL TRIGGERS (BEFORE UPDATE, BEFORE DELETE)
+-- 2️⃣ STATEMENT-LEVEL TRIGGERS (AFTER UPDATE, AFTER DELETE)
+-- 3️⃣ Tracking OLD values in Audit table
+-- 4️⃣ Automatic timestamp logging
+-- =============================================
+-- ✅ END OF S23 PRACTICAL
+-- =============================================

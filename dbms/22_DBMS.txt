@@ -1,0 +1,149 @@
+-- =============================================
+-- 🧱 S22) SQL DML QUERIES: JOINS, SUBQUERIES & VIEWS
+-- =============================================
+
+-- =============================================
+-- STEP 1️⃣ : CREATE DATABASE
+-- =============================================
+CREATE DATABASE company_s22_db;
+USE company_s22_db;
+
+-- =============================================
+-- STEP 2️⃣ : CREATE TABLES
+-- =============================================
+
+-- Employee Table
+CREATE TABLE employee (
+    emp_id INT AUTO_INCREMENT PRIMARY KEY,
+    emp_name VARCHAR(50),
+    department_id INT,
+    salary DECIMAL(10,2)
+);
+
+-- Department Table
+CREATE TABLE department (
+    dept_id INT PRIMARY KEY,
+    dept_name VARCHAR(50),
+    location VARCHAR(50)
+);
+
+-- Project Table
+CREATE TABLE project (
+    proj_id INT AUTO_INCREMENT PRIMARY KEY,
+    proj_name VARCHAR(50),
+    dept_id INT,
+    budget DECIMAL(10,2)
+);
+
+-- =============================================
+-- STEP 3️⃣ : INSERT SAMPLE DATA
+-- =============================================
+
+INSERT INTO department (dept_id, dept_name, location) VALUES
+(1, 'IT', 'Pune'),
+(2, 'HR', 'Mumbai'),
+(3, 'Finance', 'Nagpur'),
+(4, 'Marketing', 'Nashik');
+
+INSERT INTO employee (emp_name, department_id, salary) VALUES
+('Ramesh Patil', 1, 55000),
+('Sneha Joshi', 2, 42000),
+('Amit Deshmukh', 3, 60000),
+('Neha Kulkarni', 1, 58000),
+('Suresh Pawar', 4, 45000),
+('Priya Raut', 2, 40000);
+
+INSERT INTO project (proj_name, dept_id, budget) VALUES
+('Payroll System', 1, 150000),
+('Recruitment Portal', 2, 90000),
+('Tax Management', 3, 120000),
+('Ad Campaign', 4, 80000),
+('AI Chatbot', 1, 200000);
+
+-- =============================================
+-- STEP 4️⃣ : DML QUERIES
+-- =============================================
+
+-- Q1️⃣. INNER JOIN → Employee with their Department
+SELECT e.emp_name, d.dept_name, e.salary
+FROM employee e
+INNER JOIN department d ON e.department_id = d.dept_id;
+
+-- Q2️⃣. LEFT JOIN → Show all departments and employees (even if no employee)
+SELECT d.dept_name, e.emp_name, e.salary
+FROM department d
+LEFT JOIN employee e ON d.dept_id = e.department_id;
+
+-- Q3️⃣. RIGHT JOIN → Show all employees with department (include unmatched)
+SELECT e.emp_name, d.dept_name, d.location
+FROM employee e
+RIGHT JOIN department d ON e.department_id = d.dept_id;
+
+-- Q4️⃣. FULL OUTER JOIN (using UNION)
+SELECT e.emp_name, d.dept_name
+FROM employee e
+LEFT JOIN department d ON e.department_id = d.dept_id
+UNION
+SELECT e.emp_name, d.dept_name
+FROM employee e
+RIGHT JOIN department d ON e.department_id = d.dept_id;
+
+-- Q5️⃣. JOIN with PROJECT table (Multiple Join)
+SELECT e.emp_name, d.dept_name, p.proj_name, p.budget
+FROM employee e
+JOIN department d ON e.department_id = d.dept_id
+JOIN project p ON d.dept_id = p.dept_id;
+
+-- Q6️⃣. SUBQUERY → Find employees earning more than the average salary
+SELECT emp_name, salary
+FROM employee
+WHERE salary > (SELECT AVG(salary) FROM employee);
+
+-- Q7️⃣. SUBQUERY → Departments having budget greater than 1,00,000
+SELECT dept_name
+FROM department
+WHERE dept_id IN (
+    SELECT dept_id FROM project WHERE budget > 100000
+);
+
+-- Q8️⃣. CORRELATED SUBQUERY → Employee(s) earning above dept average
+SELECT emp_name, salary, department_id
+FROM employee e
+WHERE salary > (
+    SELECT AVG(salary) FROM employee WHERE department_id = e.department_id
+);
+
+-- Q9️⃣. VIEW → Create a view showing employee with department name and salary
+CREATE VIEW view_emp_dept AS
+SELECT e.emp_name, d.dept_name, e.salary
+FROM employee e
+JOIN department d ON e.department_id = d.dept_id;
+
+-- Display the view
+SELECT * FROM view_emp_dept;
+
+-- Q🔟. VIEW + FILTER → Create a view for IT department employees only
+CREATE VIEW view_it_dept AS
+SELECT emp_name, salary
+FROM employee
+WHERE department_id = (SELECT dept_id FROM department WHERE dept_name = 'IT');
+
+SELECT * FROM view_it_dept;
+
+-- =============================================
+-- ✅ OUTPUT SUMMARY
+-- =============================================
+-- Concepts Demonstrated:
+-- 1️⃣ INNER JOIN
+-- 2️⃣ LEFT JOIN
+-- 3️⃣ RIGHT JOIN
+-- 4️⃣ FULL OUTER JOIN (via UNION)
+-- 5️⃣ MULTI-TABLE JOIN
+-- 6️⃣ SIMPLE SUBQUERY
+-- 7️⃣ NESTED SUBQUERY
+-- 8️⃣ CORRELATED SUBQUERY
+-- 9️⃣ VIEW CREATION
+-- 🔟 VIEW with FILTER CONDITION
+-- =============================================
+-- ✅ END OF S22 PRACTICAL
+-- =============================================

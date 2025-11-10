@@ -1,0 +1,70 @@
+-- ============================================================
+-- 🧱 STEP 1: CREATE DATABASE
+-- ============================================================
+CREATE DATABASE s12_animal_location_db;
+USE s12_animal_location_db;
+
+-- ============================================================
+-- 🐾 STEP 2: CREATE TABLE - Animal
+-- ============================================================
+CREATE TABLE animal (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(50)
+);
+
+-- Insert sample animal names
+INSERT INTO animal (name) VALUES
+('Lion'),
+('Elephant'),
+('Tiger'),
+('Peacock'),
+('Deer');
+
+-- Display data
+SELECT * FROM animal;
+
+-- ============================================================
+-- 🌍 STEP 3: CREATE TABLE - Location
+-- ============================================================
+CREATE TABLE location (
+    location_id INT AUTO_INCREMENT PRIMARY KEY,
+    regional_group VARCHAR(50)
+) AUTO_INCREMENT = 100; 
+
+-- Insert sample data
+INSERT INTO location (regional_group) VALUES
+('Pune'),
+('Mumbai'),
+('Nagpur'),
+('Nashik'),
+('Aurangabad');
+
+-- Display data
+SELECT * FROM location;
+
+-- ============================================================
+-- 🔄 STEP 4: RENAME TABLE
+-- ============================================================
+RENAME TABLE location TO location_of_india;
+
+-- Verify renamed table
+SELECT * FROM location_of_india;
+
+-- ============================================================
+-- 👁️ STEP 5: CREATE VIEW (Location_id = 101)
+-- ============================================================
+CREATE OR REPLACE VIEW view_location_101 AS
+SELECT *
+FROM location_of_india
+WHERE location_id = 101;
+
+-- Verify the view
+SELECT * FROM view_location_101;
+
+-- ============================================================
+-- ⚡ STEP 6: CREATE INDEX ON Animal(id)
+-- ============================================================
+CREATE INDEX idx_animal_id ON animal(id);
+
+-- Verify created indexes
+SHOW INDEXES FROM animal;

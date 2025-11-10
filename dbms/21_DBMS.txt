@@ -1,0 +1,114 @@
+-- =============================================
+-- 🧱 S21) SQL DML QUERIES PRACTICAL
+-- Topic: Demonstrate INSERT, SELECT, UPDATE, DELETE with Operators, Functions & Set Operators
+-- =============================================
+
+-- =============================================
+-- STEP 1️⃣ : CREATE DATABASE
+-- =============================================
+CREATE DATABASE company_s21_db;
+USE company_s21_db;
+
+-- =============================================
+-- STEP 2️⃣ : CREATE TABLES
+-- =============================================
+
+CREATE TABLE employee (
+    emp_id INT AUTO_INCREMENT PRIMARY KEY,
+    emp_name VARCHAR(50) NOT NULL,
+    department VARCHAR(30),
+    salary DECIMAL(10,2),
+    city VARCHAR(30)
+);
+
+CREATE TABLE project (
+    proj_id INT AUTO_INCREMENT PRIMARY KEY,
+    proj_name VARCHAR(50),
+    emp_id INT,
+    FOREIGN KEY (emp_id) REFERENCES employee(emp_id)
+);
+
+-- =============================================
+-- STEP 3️⃣ : INSERT SAMPLE DATA
+-- =============================================
+INSERT INTO employee (emp_name, department, salary, city) VALUES
+('Ramesh Patil', 'IT', 45000, 'Pune'),
+('Priya Joshi', 'HR', 38000, 'Mumbai'),
+('Amit Deshmukh', 'Finance', 52000, 'Pune'),
+('Sneha Kulkarni', 'IT', 47000, 'Nashik'),
+('Suresh Pawar', 'HR', 42000, 'Nagpur'),
+('Neha Raut', 'IT', 55000, 'Pune');
+
+INSERT INTO project (proj_name, emp_id) VALUES
+('Payroll System', 1),
+('Recruitment App', 2),
+('Billing Software', 3),
+('AI Chatbot', 4),
+('Attendance System', 5),
+('Data Analyzer', 6);
+
+-- =============================================
+-- STEP 4️⃣ : DML QUERIES
+-- =============================================
+
+-- Q1️⃣. SELECT all employee details
+SELECT * FROM employee;
+
+-- Q2️⃣. SELECT employees working in 'IT' department from 'Pune'
+SELECT emp_name, department, city 
+FROM employee 
+WHERE department = 'IT' AND city = 'Pune';
+
+-- Q3️⃣. SELECT employees whose salary is BETWEEN 40000 and 50000
+SELECT emp_name, salary 
+FROM employee 
+WHERE salary BETWEEN 40000 AND 50000;
+
+-- Q4️⃣. UPDATE employee salary where city = 'Nashik'
+UPDATE employee 
+SET salary = salary + 5000 
+WHERE city = 'Nashik';
+
+-- Q5️⃣. DELETE employees from 'Finance' department
+DELETE FROM employee 
+WHERE department = 'Finance';
+
+-- Q6️⃣. Display total number of employees and average salary
+SELECT COUNT(*) AS total_employees, AVG(salary) AS avg_salary 
+FROM employee;
+
+-- Q7️⃣. Find employee with maximum and minimum salary
+SELECT MAX(salary) AS max_salary, MIN(salary) AS min_salary 
+FROM employee;
+
+-- Q8️⃣. Display all projects along with employee names (JOIN)
+SELECT p.proj_name, e.emp_name, e.department 
+FROM project p
+JOIN employee e ON p.emp_id = e.emp_id;
+
+-- Q9️⃣. Display employees from 'Pune' OR having salary above 48000
+SELECT emp_name, city, salary 
+FROM employee
+WHERE city = 'Pune' OR salary > 48000;
+
+-- Q🔟. Demonstrate SET OPERATOR (UNION)
+-- List of employees from 'Pune' UNION employees from 'Nashik'
+SELECT emp_name, city FROM employee WHERE city = 'Pune'
+UNION
+SELECT emp_name, city FROM employee WHERE city = 'Nashik';
+
+-- =============================================
+-- ✅ OUTPUT SUMMARY
+-- =============================================
+-- 10 DML operations demonstrated:
+-- 1️⃣ INSERT      → Adding new records
+-- 2️⃣ SELECT      → Retrieve data
+-- 3️⃣ UPDATE      → Modify existing data
+-- 4️⃣ DELETE      → Remove records
+-- 5️⃣ Operators   → AND, OR, BETWEEN
+-- 6️⃣ Functions   → COUNT, AVG, MAX, MIN
+-- 7️⃣ JOIN        → Combine data from multiple tables
+-- 8️⃣ SET OPERATOR → UNION
+-- =============================================
+-- ✅ END OF S21 PRACTICAL
+-- =============================================

@@ -1,0 +1,55 @@
+-- 🧠 STEP 1: Create a new database
+CREATE DATABASE CollegeDB2;
+
+-- 🧭 STEP 2: Select (use) the created database
+USE CollegeDB2;
+
+-- 🏫 STEP 3: Create a table named STUDENT with Regd No as Primary Key
+CREATE TABLE STUDENT (
+    REGD_NO INT PRIMARY KEY,
+    NAME VARCHAR(50),
+    BRANCH VARCHAR(10)
+);
+
+-- 🧍 STEP 4: Insert sample data into STUDENT table
+INSERT INTO STUDENT (REGD_NO, NAME, BRANCH) VALUES
+(1, 'Ram', 'CSE'),
+(2, 'Hari', 'MECH'),
+(3, 'Pradeep', 'EEE'),
+(4, 'Deepak', 'ETC');
+
+-- 📋 STEP 5: Display all records to confirm insertion
+SELECT * FROM STUDENT;
+
+-- ❌ STEP 6: Delete the record of the student named 'Ram'
+DELETE FROM STUDENT
+WHERE REGD_NO  = 1 ;
+
+-- 🔍 STEP 7: Show all records where the student’s name starts with 'R'
+SELECT * 
+FROM STUDENT
+WHERE NAME LIKE 'R%';
+
+-- ✏️ STEP 8: Update the name of 'Pradeep' to 'Pradeep Kumar'
+UPDATE STUDENT
+SET NAME = 'Pradeep Kumar'
+WHERE REGD_NO = 3;
+
+
+-- 🏠 STEP 9: Add a new column 'ADDRESS' to the STUDENT table
+ALTER TABLE STUDENT
+ADD COLUMN ADDRESS VARCHAR(100);
+
+-- 🧾 STEP 10: Update all addresses with some sample data
+UPDATE STUDENT SET ADDRESS = 'Pune' WHERE REGD_NO = 2;
+UPDATE STUDENT SET ADDRESS = 'Nashik' WHERE REGD_NO = 3;
+UPDATE STUDENT SET ADDRESS = 'Mumbai' WHERE REGD_NO = 4;
+
+-- 🧱 STEP 11: Display the updated STUDENT table
+SELECT * FROM STUDENT;
+
+-- 🧮 STEP 12: Display the names of branches having more than one student registered
+SELECT BRANCH, COUNT(*) AS Total_Students
+FROM STUDENT
+GROUP BY BRANCH
+HAVING COUNT(*) > 1;

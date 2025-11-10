@@ -1,0 +1,97 @@
+-- =============================================
+-- 🧱 STEP 1: CREATE DATABASE
+-- =============================================
+CREATE DATABASE company_s8_db;
+USE company_s8_db;
+
+-- =============================================
+-- 🧱 STEP 2: CREATE TABLES
+-- =============================================
+
+-- Employee Table
+CREATE TABLE employee (
+    emp_id INT PRIMARY KEY,
+    emp_name VARCHAR(30),
+    street VARCHAR(50),
+    city VARCHAR(30)
+);
+
+-- Company Table
+CREATE TABLE company (
+    company_name VARCHAR(50) PRIMARY KEY,
+    city VARCHAR(30)
+);
+
+-- Works Table
+CREATE TABLE works (
+    emp_id INT,
+    company_name VARCHAR(50),
+    salary DECIMAL(10,2),
+    FOREIGN KEY (emp_id) REFERENCES employee(emp_id),
+    FOREIGN KEY (company_name) REFERENCES company(company_name)
+);
+
+-- =============================================
+-- 🧱 STEP 3: INSERT VALUES
+-- =============================================
+
+-- Employee Data
+INSERT INTO employee (emp_id, emp_name, street, city) VALUES
+(1, 'Ramesh Patil', 'MG Road', 'Pune'),
+(2, 'Suresh Kumar', 'FC Road', 'Mumbai'),
+(3, 'Ganesh Joshi', 'Sinhgad Road', 'Pune'),
+(4, 'Mahesh Deshmukh', 'Camp', 'Nashik'),
+(5, 'Rajesh Iyer', 'Karve Nagar', 'Pune');
+
+-- Company Data
+INSERT INTO company (company_name, city) VALUES
+('Tata Consultancy', 'Mumbai'),
+('Infosys', 'Pune'),
+('Wipro', 'Bangalore'),
+('Tech Mahindra', 'Pune');
+
+-- Works Data
+INSERT INTO works (emp_id, company_name, salary) VALUES
+(1, 'Tata Consultancy', 12000),
+(2, 'Infosys', 15000),
+(3, 'Tech Mahindra', 9500),
+(4, 'Wipro', 11000),
+(5, 'Infosys', 13000);
+
+-- =============================================
+-- 🧮 STEP 4: SQL QUERIES
+-- =============================================
+
+-- Q1. Delete column salary from Works table
+ALTER TABLE works DROP COLUMN salary;
+
+-- Q2. Display the structure of Works table
+DESC works;
+
+-- Q3. Update data type of emp_name in Employee table from VARCHAR(30) to VARCHAR(50)
+ALTER TABLE employee MODIFY emp_name VARCHAR(50);
+
+-- Q4. Display the name of employees whose salary is more than 10000
+-- (We temporarily re-add salary to demonstrate the query)
+ALTER TABLE works ADD COLUMN salary DECIMAL(10,2);
+UPDATE works 
+SET salary = 
+    CASE emp_id
+        WHEN 1 THEN 12000
+        WHEN 2 THEN 15000
+        WHEN 3 THEN 9500
+        WHEN 4 THEN 11000
+        WHEN 5 THEN 13000
+    END
+WHERE emp_id IN (1, 2, 3, 4, 5);
+
+
+SELECT e.emp_name, w.salary
+FROM employee e
+JOIN works w ON e.emp_id = w.emp_id
+WHERE w.salary > 10000;
+
+-- Q5. Display the name of employees who work in city “Pune”
+SELECT e.emp_name, e.city
+FROM employee e
+WHERE e.city = 'Pune';

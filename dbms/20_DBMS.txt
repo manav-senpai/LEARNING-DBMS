@@ -1,0 +1,123 @@
+-- =============================================
+-- 🧱 S20) SQL OBJECTS DEMONSTRATION
+-- Topic: Demonstrate the use of Table, View, Index, Sequence, Synonym, and Constraints
+-- =============================================
+
+-- =============================================
+-- STEP 1️⃣ : CREATE DATABASE
+-- =============================================
+CREATE DATABASE college_s20_db;
+USE college_s20_db;
+
+-- =============================================
+-- STEP 2️⃣ : CREATE TABLES WITH CONSTRAINTS
+-- =============================================
+
+-- Department Table
+CREATE TABLE department (
+    dept_id INT AUTO_INCREMENT PRIMARY KEY,           -- Primary Key + Auto Increment
+    dept_name VARCHAR(50) UNIQUE NOT NULL,            -- Unique + Not Null Constraint
+    location VARCHAR(50) DEFAULT 'Pune'               -- Default Constraint
+);
+
+-- Student Table
+CREATE TABLE student (
+    student_id INT AUTO_INCREMENT PRIMARY KEY,        -- Primary Key + Auto Increment
+    student_name VARCHAR(50) NOT NULL,                -- Not Null Constraint
+    gender CHAR(1) CHECK (gender IN ('M', 'F')),      -- Check Constraint
+    dob DATE,
+    dept_id INT,                                      -- Foreign Key
+    marks INT CHECK (marks BETWEEN 0 AND 100),        -- Check Constraint on marks
+    admission_date DATE DEFAULT (CURRENT_DATE),       -- Default Value
+    FOREIGN KEY (dept_id) REFERENCES department(dept_id)
+);
+
+-- =============================================
+-- STEP 3️⃣ : INSERT SAMPLE DATA
+-- =============================================
+
+INSERT INTO department (dept_name, location)
+VALUES 
+('Computer Science', 'Pune'),
+('Electronics', 'Mumbai'),
+('Mechanical', 'Nashik');
+
+INSERT INTO student (student_name, gender, dob, dept_id, marks)
+VALUES
+('Rahul Patil', 'M', '2003-02-12', 1, 85),
+('Priya Joshi', 'F', '2002-09-08', 2, 92),
+('Amit Deshmukh', 'M', '2003-06-01', 1, 78),
+('Sneha Kulkarni', 'F', '2003-01-14', 3, 67);
+
+-- =============================================
+-- STEP 4️⃣ : CREATE A VIEW
+-- =============================================
+CREATE VIEW student_info AS
+SELECT 
+    s.student_id,
+    s.student_name,
+    s.gender,
+    s.marks,
+    d.dept_name,
+    d.location
+FROM 
+    student s
+JOIN 
+    department d ON s.dept_id = d.dept_id;
+
+-- ✅ To Display View Data
+SELECT * FROM student_info;
+
+-- =============================================
+-- STEP 5️⃣ : CREATE AN INDEX
+-- =============================================
+CREATE INDEX idx_student_marks ON student(marks);
+
+-- ✅ Check the Index
+SHOW INDEX FROM student;
+
+-- =============================================
+-- STEP 6️⃣ : SIMULATE A SEQUENCE (Using AUTO_INCREMENT)
+-- =============================================
+
+-- AUTO_INCREMENT in dept_id and student_id works as SEQUENCE.
+-- To see sequence behavior:
+INSERT INTO department (dept_name, location)
+VALUES ('Civil', 'Nagpur');
+
+SELECT * FROM department;
+
+-- =============================================
+-- STEP 7️⃣ : CREATE A SYNONYM (Simulated using VIEW in MySQL)
+-- =============================================
+
+-- MySQL does not support CREATE SYNONYM directly.
+-- We simulate synonym by creating another view.
+CREATE VIEW stud_synonym AS
+SELECT * FROM student;
+
+-- ✅ Use synonym to access same table
+SELECT * FROM stud_synonym;
+
+-- =============================================
+-- STEP 8️⃣ : VERIFY ALL OBJECTS
+-- =============================================
+SHOW TABLES;
+SHOW FULL TABLES WHERE TABLE_TYPE = 'VIEW';
+SHOW INDEX FROM student;
+
+-- =============================================
+-- ✅ OUTPUT SUMMARY
+-- =============================================
+
+-- Objects Used:
+-- 1. TABLES         : student, department
+-- 2. CONSTRAINTS    : PRIMARY KEY, FOREIGN KEY, UNIQUE, NOT NULL, CHECK, DEFAULT
+-- 3. VIEW           : student_info, stud_synonym
+-- 4. INDEX          : idx_student_marks
+-- 5. SEQUENCE       : Implemented via AUTO_INCREMENT
+-- 6. SYNONYM        : Simulated using VIEW (stud_synonym)
+
+-- =============================================
+-- ✅ END OF S20 PRACTICAL
+-- =============================================

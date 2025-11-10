@@ -1,0 +1,48 @@
+-- 🧠 STEP 1: Create a new database
+CREATE DATABASE CollegeDB;
+
+-- 🧭 STEP 2: Select (use) the created database
+USE CollegeDB;
+
+-- 🏫 STEP 3: Create a table named STUDENT with Regd No as Primary Key
+CREATE TABLE STUDENT (
+    REGD_NO INT PRIMARY KEY,
+    NAME VARCHAR(50),
+    BRANCH VARCHAR(10)
+);
+
+-- 🧍 STEP 4: Insert sample data into STUDENT table
+INSERT INTO STUDENT (REGD_NO, NAME, BRANCH) VALUES
+(1, 'Ram', 'CSE'),
+(2, 'Hari', 'MECH'),
+(3, 'Pradeep', 'EEE'),
+(4, 'Deepak', 'ETC');
+
+-- 📋 STEP 5: Display all records from STUDENT table
+SELECT * FROM STUDENT;
+
+-- 🔍 STEP 6: Show the Regd No of the student named 'Pradeep'
+SELECT REGD_NO 
+FROM STUDENT 
+WHERE NAME = 'Pradeep';
+
+-- 🧾 STEP 7: Show the Name and Branch of student with Regd No = 0002
+SELECT NAME, BRANCH 
+FROM STUDENT 
+WHERE REGD_NO = 2;
+
+-- 🔢 STEP 8: Count the total number of rows (students) in STUDENT table
+SELECT COUNT(*) AS Total_Students 
+FROM STUDENT;
+
+-- 🏠 STEP 9: Add another column named 'ADDRESS' to the STUDENT table
+ALTER TABLE STUDENT 
+ADD COLUMN ADDRESS VARCHAR(100);
+
+-- ⚙️ STEP 10: Display the structure of the STUDENT table after adding column
+DESCRIBE STUDENT;
+
+-- 🧮 STEP 11: Count the number of students in the 'MECH' branch
+SELECT COUNT(*) AS MECH_Students 
+FROM STUDENT 
+WHERE BRANCH = 'MECH';

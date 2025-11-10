@@ -1,0 +1,98 @@
+-- =====================================================
+-- 🧱 S4) Supplier-Part-Catalog Database Schema
+-- =====================================================
+
+-- 1️⃣ Create Database
+CREATE DATABASE IF NOT EXISTS SupplyDB;
+USE SupplyDB;
+
+-- 2️⃣ Create Table: Suppliers
+CREATE TABLE Suppliers (
+    sid INT PRIMARY KEY,
+    sname VARCHAR(50),
+    address VARCHAR(60)
+);
+
+-- 3️⃣ Create Table: Parts
+CREATE TABLE Parts (
+    pid INT PRIMARY KEY,
+    pname VARCHAR(50),
+    color VARCHAR(20)
+);
+
+-- 4️⃣ Create Table: Catalog
+CREATE TABLE Catalog (
+    sid INT,
+    pid INT,
+    cost REAL,
+    FOREIGN KEY (sid) REFERENCES Suppliers(sid),
+    FOREIGN KEY (pid) REFERENCES Parts(pid)
+);
+
+-- =====================================================
+-- 📥 Insert Sample Data
+-- =====================================================
+
+-- Insert Suppliers
+INSERT INTO Suppliers (sid, sname, address) VALUES
+(1, 'Amit Traders', 'Pune'),
+(2, 'Rohit Supplies', 'Mumbai'),
+(3, 'Priya Distributors', 'Delhi'),
+(4, 'Kiran Suppliers', 'Pune');
+
+-- Insert Parts
+INSERT INTO Parts (pid, pname, color) VALUES
+(101, 'Bolt', 'Silver'),
+(102, 'Nut', 'Black'),
+(103, 'Screw', 'Golden'),
+(104, 'Washer', 'Grey'),
+(105, 'Pipe', 'Blue');
+
+-- Insert Catalog (Relation between Suppliers and Parts)
+INSERT INTO Catalog (sid, pid, cost) VALUES
+(1, 101, 80),
+(1, 102, 120),
+(2, 103, 150),
+(3, 104, 90),
+(4, 105, 200),
+(2, 101, 110);
+
+-- =====================================================
+-- 🧮 SQL QUERIES
+-- =====================================================
+
+-- Q1️⃣ Find the distinct pnames of all parts
+SELECT DISTINCT pname FROM Parts;
+
+-- Q2️⃣ Find the distinct pnames of parts for which there is some supplier
+SELECT DISTINCT pname
+FROM Parts
+WHERE pid IN (SELECT pid FROM Catalog);
+
+-- Q3️⃣ Display the name of parts having cost more than Rs.100
+SELECT DISTINCT p.pname
+FROM Parts p
+JOIN Catalog c ON p.pid = c.pid
+WHERE c.cost > 100;
+
+-- Q4️⃣ Display the name of suppliers whose address is “Pune”
+SELECT sname
+FROM Suppliers
+WHERE address = 'Pune';
+
+-- Q5️⃣ Add column in Supplier table for mobile number and update it
+ALTER TABLE Suppliers ADD COLUMN mobile VARCHAR(15);
+
+UPDATE Suppliers
+SET mobile = 
+    CASE sid
+        WHEN 1 THEN '9876543210'
+        WHEN 2 THEN '9823456789'
+        WHEN 3 THEN '9012345678'
+        WHEN 4 THEN '9123456780'
+    END
+WHERE sid IN (1, 2, 3, 4);
+
+
+-- ✅ Verify updated Supplier table
+SELECT * FROM Suppliers;

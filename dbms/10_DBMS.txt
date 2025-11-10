@@ -1,0 +1,78 @@
+-- =============================================
+-- 🧱 STEP 1: CREATE DATABASE
+-- =============================================
+CREATE DATABASE company_s10_db;
+USE company_s10_db;
+
+-- =============================================
+-- 🧱 STEP 2: CREATE TABLE
+-- =============================================
+
+CREATE TABLE employee (
+    employee_id INT PRIMARY KEY,
+    last_name VARCHAR(30),
+    first_name VARCHAR(30),
+    middle_name VARCHAR(10),
+    job_id INT,
+    manager_id INT,
+    hire_date DATE,
+    salary DECIMAL(10,2),
+    department_id INT
+);
+
+-- =============================================
+-- 🧱 STEP 3: INSERT VALUES
+-- =============================================
+
+INSERT INTO employee (employee_id, last_name, first_name, middle_name, job_id, manager_id, hire_date, salary, department_id)
+VALUES
+(7369, 'Smith', 'Jon', 'Q', 667, 7902, '1984-12-17', 800, 10),
+(7499, 'Allen', 'Kevin', 'J', 670, 7698, '1985-02-20', 1600, 20),
+(7505, 'Doyle', 'Jean', 'K', 671, 7839, '1985-04-04', 2850, 20),
+(7506, 'Dennis', 'Lynn', 'S', 671, 7839, '1985-05-15', 2750, 30),
+(7507, 'Baker', 'Leslie', 'D', 671, 7839, '1985-06-10', 2200, 40),
+(7521, 'Wark', 'Cynthia', 'D', 670, 7698, '1985-02-22', 1250, 10);
+
+-- =============================================
+-- 🧮 STEP 4: SQL QUERIES
+-- =============================================
+
+-- Q1 ️⃣ Create a view of all employees whose last name starts with “S” and middle name is “Q”
+CREATE VIEW view_lastname_s_midname_q AS
+SELECT *
+FROM employee
+WHERE last_name LIKE 'S%' AND middle_name = 'Q';	
+
+SELECT * FROM view_lastname_s_midname_q;
+
+-- ------------------------------------------------
+
+-- Q2️⃣ Display total number of employees in each department
+SELECT department_id, COUNT(*) AS total_employees
+FROM employee
+GROUP BY department_id;
+
+-- ------------------------------------------------
+
+-- Q3️⃣ Increase the salary of each employee who works in department 20 by ₹5000
+UPDATE employee
+SET salary = salary + 5000
+WHERE department_id = 20 AND employee_id > 0;
+
+
+SELECT * FROM employee WHERE department_id = 20;
+
+-- ------------------------------------------------
+
+-- Q4️⃣ Find the average salary of department 10
+SELECT department_id, AVG(salary) AS avg_salary
+FROM employee
+WHERE department_id = 10
+GROUP BY department_id;
+
+-- ------------------------------------------------
+
+-- Q5️⃣ Find all employees whose first name starts with “S”
+SELECT *
+FROM employee
+WHERE first_name LIKE 'S%';

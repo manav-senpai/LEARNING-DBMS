@@ -1,0 +1,81 @@
+-- ============================================================
+-- 🧱 STEP 1: CREATE DATABASE
+-- ============================================================
+CREATE DATABASE s11_animal_location_db;
+USE s11_animal_location_db;
+
+-- ============================================================
+-- 🐾 STEP 2: CREATE TABLE - Animal
+-- ============================================================
+CREATE TABLE animal (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(50)
+);
+
+-- Insert sample animal names
+INSERT INTO animal (name) VALUES
+('Lion'),
+('Elephant'),
+('Tiger'),
+('Peacock'),
+('Deer');
+
+-- Display data
+SELECT * FROM animal;
+
+-- ============================================================
+-- 🌍 STEP 3: CREATE TABLE - Location
+-- ============================================================
+CREATE TABLE location (
+    location_id INT AUTO_INCREMENT PRIMARY KEY,
+    regional_group VARCHAR(50)
+) AUTO_INCREMENT = 100;   
+
+-- Insert sample data
+INSERT INTO location (regional_group) VALUES
+('Pune'),
+('Mumbai'),
+('Nagpur'),
+('Nashik'),
+('Aurangabad');
+
+-- Display data
+SELECT * FROM location;
+
+-- ============================================================
+-- 🔄 STEP 4: RENAME TABLE
+-- ============================================================
+RENAME TABLE location TO location_of_india;
+
+-- Verify renamed table
+SELECT * FROM location_of_india;
+
+-- ============================================================
+-- 👁️ STEP 5: CREATE VIEW - All locations where location_id = 101
+-- ============================================================
+CREATE  VIEW view_location_101 AS
+SELECT *
+FROM location_of_india
+WHERE location_id = 101;
+
+-- Verify the view
+SELECT * FROM view_location_101;
+
+-- ============================================================
+-- 👁️‍🗨️ STEP 6: CREATE VIEW - location_id = 101 AND regional_group = 'Pune'
+-- ============================================================
+
+-- Ensure that record with ID 101 has 'Pune' to avoid empty result
+UPDATE location_of_india
+SET regional_group = 'Pune'
+WHERE location_id = 101;
+
+-- Create the view safely
+CREATE OR REPLACE VIEW view_location_101_pune AS
+SELECT *
+FROM location_of_india
+WHERE location_id = 101 AND regional_group = 'Pune';
+
+-- Verify the view
+SELECT * FROM view_location_101_pune;
+ 

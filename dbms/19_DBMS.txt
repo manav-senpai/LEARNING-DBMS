@@ -1,0 +1,103 @@
+-- ============================================================
+-- 🧱 STEP 1: Create Database
+-- ============================================================
+CREATE DATABASE  practical_s19_db;
+USE practical_s19_db;
+
+-- ============================================================
+-- 🧾 STEP 2: Create Tables
+-- ============================================================
+CREATE TABLE Stud_Marks (
+    Roll INT AUTO_INCREMENT PRIMARY KEY,
+    Name VARCHAR(50),
+    total_marks INT
+);
+
+CREATE TABLE Result (
+    Roll INT,
+    Name VARCHAR(50),
+    Class VARCHAR(30)
+);
+
+-- ============================================================
+-- 🧩 STEP 3: Insert Sample Data
+-- ============================================================
+INSERT INTO Stud_Marks (Name, total_marks) VALUES
+('Ramesh', 1200),
+('Suresh', 950),
+('Mahesh', 860),
+('Rajesh', 820),
+('Ganesh', 700);
+
+-- ============================================================
+-- ⚙️ STEP 4: Create Function to Get Class Category
+-- ============================================================
+DELIMITER $$
+
+CREATE FUNCTION get_class(marks INT)
+RETURNS VARCHAR(30)
+DETERMINISTIC
+BEGIN
+    DECLARE category VARCHAR(30);
+
+    IF marks BETWEEN 990 AND 1500 THEN
+        SET category = 'Distinction';
+    ELSEIF marks BETWEEN 900 AND 989 THEN
+        SET category = 'First Class';
+    ELSEIF marks BETWEEN 825 AND 899 THEN
+        SET category = 'Higher Second Class';
+    ELSE
+        SET category = 'Fail';
+    END IF;
+
+    RETURN category;
+END $$
+
+DELIMITER ;
+
+-- ============================================================
+-- 🧮 STEP 5: Create Procedure for Categorization
+-- ============================================================
+DELIMITER $$
+
+CREATE PROCEDURE proc_Grade()
+BEGIN
+    DECLARE done INT DEFAULT 0;
+    DECLARE r INT;
+    DECLARE n VARCHAR(50);
+    DECLARE m INT;
+    DECLARE cls VARCHAR(30);
+
+    -- Cursor to read data from Stud_Marks
+    DECLARE cur CURSOR FOR SELECT Roll, Name, total_marks FROM Stud_Marks;
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
+
+    -- Clear Result table before inserting new records
+    DELETE FROM Result;
+
+    OPEN cur;
+
+    read_loop: LOOP
+        FETCH cur INTO r, n, m;
+        IF done THEN
+            LEAVE read_loop;
+        END IF;
+
+        SET cls = get_class(m);
+        INSERT INTO Result VALUES (r, n, cls);
+    END LOOP;
+
+    CLOSE cur;
+END $$
+
+DELIMITER ;
+
+-- ============================================================
+-- ▶️ STEP 6: Execute Procedure
+-- ============================================================
+CALL proc_Grade(); 
+
+-- ============================================================
+-- 📋 STEP 7: Display Results
+-- ============================================================
+SELECT * FROM Result;
